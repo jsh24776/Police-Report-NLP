@@ -1,0 +1,15 @@
+# Secrets (do not commit)
+.streamlit/secrets.toml
+
+# Data / logs (do not commit)
+*.txt
+*.log
+output.log
+out.jsonl
+*.jsonl
+
+# Python
+__pycache__/
+*.pyc
+.cache/
+venv/
