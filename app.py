@@ -62,6 +62,7 @@ def _cached_chat_json_response(
         ],
         temperature=0.0,
         top_p=0.9,
+        max_tokens=1024,  # FIX: was None (unlimited but effectively short). 1024 gives room for detailed answers.
         json_mode=json_mode,
     )
 
@@ -438,7 +439,7 @@ if uploaded_file:
                     retrieved = retrieve_chunks(
                         query=prompt,
                         chunks=st.session_state.get("report_chunks") or [],
-                        top_k=6,
+                        top_k=8,  # FIX: was 6, increased so timeline/suspect questions get full context
                         include_neighbors=True,
                         embedding_model=embedding_model or None,
                         base_url=embedding_base_url if embedding_model else None,

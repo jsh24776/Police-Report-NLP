@@ -12,7 +12,16 @@ def _tokenize(text: str) -> List[str]:
     return [t.lower() for t in _WORD_RE.findall(text or "")]
 
 
-def chunk_text(text: str, chunk_size: int = 120, overlap: int = 30) -> List[Dict[str, str]]:
+def chunk_text(text: str, chunk_size: int = 200, overlap: int = 50) -> List[Dict[str, str]]:
+    """
+    FIX: chunk_size increased from 120 → 200 words, overlap from 30 → 50.
+    
+    Why: The original 120-word chunks were too small for police reports.
+    Suspect sections, timelines, and evidence lists often span 150-250 words.
+    Small chunks split these across boundaries, causing TF-IDF to score
+    no single chunk highly enough — resulting in 'NOT STATED' answers like Q1.
+    Larger chunks keep related facts together so retrieval works correctly.
+    """
     tokens = (text or "").split()
     if not tokens:
         return []
@@ -46,13 +55,22 @@ def _idf(chunks: List[Dict[str, str]]) -> Dict[str, float]:
 def retrieve_chunks(
     query: str,
     chunks: List[Dict[str, str]],
-    top_k: int = 4,
-    include_neighbors: bool = False,
+    top_k: int = 5,
+    include_neighbors: bool = True,
     embedding_model: Optional[str] = None,
     base_url: Optional[str] = None,
     lexical_weight: float = 0.5,
     embedding_weight: float = 0.5,
 ) -> List[Dict[str, str]]:
+    """
+    FIX: default top_k increased from 4 → 5, include_neighbors defaults to True.
+
+    Why: For complex questions (timelines, full suspect lists), the answer
+    spans multiple sections of the report. top_k=4 with no neighbors was
+    missing critical chunks. top_k=5 + neighbors gives ~10-11 chunks of
+    context which covers most full-report questions comfortably within
+    llama-3.1-8b-instant's context window.
+    """
     if not query or not chunks:
         return []
 
